@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Контакты — Телефонная книга{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <h1>Контакты</h1>
+        <div class="page-actions">
+            <a class="btn btn-primary" href="{{ path('app_contact_new') }}">+ Добавить контакт</a>
+            <a class="btn btn-secondary" href="{{ path('app_contact_export', query|length ? {q: query} : {}) }}">⬇ Экспорт CSV</a>
+        </div>
+    </div>
+
+    <form method="get" action="{{ path('app_contact_index') }}" class="search-bar">
+        <input type="search" name="q" value="{{ query }}" placeholder="Поиск по имени, телефону, e-mail или компании…" aria-label="Поиск контактов">
+        <button type="submit" class="btn btn-primary">Найти</button>
+        {% if query is not empty %}
+            <a class="btn btn-secondary" href="{{ path('app_contact_index') }}">Сбросить</a>
+        {% endif %}
+    </form>
+
+    {% if contacts is empty %}
+        <div class="card empty-state">
+            {% if query is not empty %}
+                <p>По запросу «{{ query }}» ничего не найдено.</p>
+                <p><a href="{{ path('app_contact_index') }}">Показать все контакты</a></p>
+            {% else %}
+                <p>В телефонной книге пока нет контактов.</p>
+                <p><a class="btn btn-primary" href="{{ path('app_contact_new') }}">+ Добавить первый контакт</a></p>
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="muted small">Найдено контактов: <strong>{{ contacts|length }}</strong></p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Контакт</th>
+                        <th>Телефон</th>
+                        <th>E-mail</th>
+                        <th>Компания</th>
+                        <th>Категория / теги</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contact in contacts %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    {% if contact.avatar %}
+                                        <img class="avatar" src="{{ asset('uploads/avatars/' ~ contact.avatar) }}" alt="Аватар {{ contact.fullName }}">
+                                    {% else %}
+                                        <span class="avatar avatar-placeholder">{{ contact.firstName|slice(0, 1) }}{{ contact.lastName|slice(0, 1) }}</span>
+                                    {% endif %}
+                                    <a href="{{ path('app_contact_show', {id: contact.id}) }}"><strong>{{ contact.fullName }}</strong></a>
+                                </div>
+                            </td>
+                            <td><a href="tel:{{ contact.phone }}">{{ contact.phone }}</a></td>
+                            <td>
+                                {% if contact.email %}
+                                    <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+                                {% else %}
+                                    <span class="muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ contact.company ?: '—' }}</td>
+                            <td>
+                                {% if contact.category %}
+                                    <span class="badge badge-category">{{ contact.category.name }}</span>
+                                {% endif %}
+                                {% for tag in contact.tags %}
+                                    <span class="badge badge-tag" style="--tag-color: {{ tag.color ?: '#6b7280' }};">{{ tag.name }}</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a class="btn btn-secondary btn-sm" href="{{ path('app_contact_show', {id: contact.id}) }}">Просмотр</a>
+                                    <a class="btn btn-secondary btn-sm" href="{{ path('app_contact_edit', {id: contact.id}) }}">Изменить</a>
+                                    <form method="post" action="{{ path('app_contact_delete', {id: contact.id}) }}" class="inline-delete" onsubmit="return confirm('Удалить этот контакт?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_contact_' ~ contact.id) }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

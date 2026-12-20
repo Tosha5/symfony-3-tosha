@@ -1,14 +1,73 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Symfony 6.4{% endblock %}
+{% block title %}Главная — Телефонная книга{% endblock %}
 
 {% block body %}
-    <div class="container py-5">
-        <h1>Symfony {{ constant('Symfony\\Component\\HttpKernel\\Kernel::VERSION') }}</h1>
-        <p>Проект успешно создан и готов к работе.</p>
-        <ul>
-            <li>PHP: {{ constant('PHP_VERSION') }}</li>
-            <li>Окружение: {{ app.environment }}</li>
-        </ul>
+    <div class="page-header">
+        <h1>Личная телефонная книга</h1>
+        <div class="page-actions">
+            <a class="btn btn-primary" href="{{ path('app_contact_new') }}">+ Новый контакт</a>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-label">Контакты</div>
+            <div class="stat-value">{{ contactsCount }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Категории</div>
+            <div class="stat-value">{{ categoriesCount }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Теги</div>
+            <div class="stat-value">{{ tagsCount }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Последние добавленные контакты</h2>
+
+        {% if recentContacts is empty %}
+            <div class="empty-state">
+                <p>Контактов пока нет. <a href="{{ path('app_contact_new') }}">Добавьте первый контакт</a>.</p>
+            </div>
+        {% else %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Контакт</th>
+                            <th>Телефон</th>
+                            <th>E-mail</th>
+                            <th>Категория</th>
+                            <th>Добавлен</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for contact in recentContacts %}
+                            <tr>
+                                <td>
+                                    <a href="{{ path('app_contact_show', {id: contact.id}) }}"><strong>{{ contact.fullName }}</strong></a>
+                                </td>
+                                <td>{{ contact.phone }}</td>
+                                <td>{{ contact.email ?: '—' }}</td>
+                                <td>
+                                    {% if contact.category %}
+                                        <span class="badge badge-category">{{ contact.category.name }}</span>
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td class="muted small">{{ contact.createdAt|date('d.m.Y H:i') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="small" style="margin-top: 14px;">
+                <a href="{{ path('app_contact_index') }}">Все контакты →</a>
+            </p>
+        {% endif %}
     </div>
 {% endblock %}

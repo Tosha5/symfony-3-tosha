@@ -1,0 +1,29 @@
+{{ form_start(form) }}
+
+{% if form.vars.errors|length > 0 %}
+    <div class="alert alert-error">
+        <span class="alert-icon">✖</span>
+        <div>{{ form_errors(form) }}</div>
+    </div>
+{% endif %}
+
+<div class="form-grid">
+    <div class="form-group">
+        {{ form_label(form.name) }}
+        {{ form_widget(form.name) }}
+        {{ form_errors(form.name) }}
+    </div>
+    <div class="form-group">
+        {{ form_label(form.color) }}
+        {{ form_widget(form.color) }}
+        {{ form_errors(form.color) }}
+        <div class="form-help">Необязательно. Формат HEX, например #0d6efd.</div>
+    </div>
+</div>
+
+<div class="form-actions">
+    {{ form_widget(form.save) }}
+    <a class="btn btn-secondary" href="{{ path('app_tag_index') }}">Отмена</a>
+</div>
+
+{{ form_end(form) }}
