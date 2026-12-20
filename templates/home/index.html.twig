@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Symfony 6.4{% endblock %}
+
+{% block body %}
+    <div class="container py-5">
+        <h1>Symfony {{ constant('Symfony\\Component\\HttpKernel\\Kernel::VERSION') }}</h1>
+        <p>Проект успешно создан и готов к работе.</p>
+        <ul>
+            <li>PHP: {{ constant('PHP_VERSION') }}</li>
+            <li>Окружение: {{ app.environment }}</li>
+        </ul>
+    </div>
+{% endblock %}
